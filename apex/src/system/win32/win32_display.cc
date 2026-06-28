@@ -34,14 +34,13 @@ namespace apx::sys
                     SystemError(ErrorCode::DisplayInitFailed, "Failed to register window class"));
             }
 
-        display->m_native_data->h_wnd =
-            win32::WindowBuilder(display->m_native_data->h_instance,
-                                                             win32::to_lpcwstr(display->title()))
-                                            .class_name(wc.class_name)
-                                            .width(options.extent.width)
-                                            .height(options.extent.height)
-                                            .lp_param(display.get())
-                                            .build();
+        display->m_native_data->h_wnd
+            = win32::WindowBuilder(display->m_native_data->h_instance, display->title())
+                  .class_name(wc.class_name)
+                  .width(options.extent.width)
+                  .height(options.extent.height)
+                  .lp_param(display.get())
+                  .build();
 
         if ( display->m_native_data->h_wnd == nullptr )
             {
@@ -50,6 +49,11 @@ namespace apx::sys
             }
 
         display->m_native_data->is_open = win32::show_window(display->m_native_data->h_wnd);
+        if ( !win32::update_window(display->m_native_data->h_wnd) )
+            {
+                return unexpected(
+                    SystemError(ErrorCode::DisplayInitFailed, "Failed to update hwnd"));
+            }
 
         return display;
     }
@@ -57,7 +61,8 @@ namespace apx::sys
     bool
     Display::set_title(const std::string_view title) noexcept
     {
-        const bool result = win32::set_window_title(m_native_data->h_wnd, title.data());
+        const std::wstring converted_title = win32::to_lpcwstr(title);
+        const bool result = win32::set_window_title(m_native_data->h_wnd, converted_title.c_str());
         if ( result )
             {
                 m_title = title;

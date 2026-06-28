@@ -14,13 +14,13 @@ namespace apx::sys::win32
 
     /// @brief The default window styling
     constexpr DWORD                   DEFAULT_WINDOW_STYLE
-        = WS_OVERLAPPED | WS_SYSMENU | WS_CAPTION | WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
+        = WS_OVERLAPPED | WS_SYSMENU | WS_CAPTION | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME;
 
     /// @brief The default EX styling for windows
     constexpr DWORD            DEFAULT_WINDOW_EX_STYLE = WS_EX_APPWINDOW;
 
     /// @brief Get a std::wstring from a std::string_view
-    [[nodiscard]] std::wstring to_lpcwstr(std::string_view str, int flags = 0) noexcept;
+    [[nodiscard]] std::wstring to_lpcwstr(std::string_view str, DWORD flags = 0) noexcept;
 
     /// @brief Utility to analog to WNDCLASSEX
     struct WindowClass
@@ -82,6 +82,8 @@ namespace apx::sys::win32
     /// @return true on success false otherwise
     [[nodiscard]] bool      show_window(HWND h_wnd, int flags = SW_SHOW) noexcept;
 
+    [[nodiscard]] bool      update_window(HWND h_wnd) noexcept;
+
     /// @brief Wrapper for GetWindowRect
     [[nodiscard]] RECT      get_window_rect(HWND h_wnd) noexcept;
 
@@ -89,7 +91,7 @@ namespace apx::sys::win32
     [[nodiscard]] RECT      get_client_rect(HWND h_wnd) noexcept;
 
     /// @brief Set the title of a window
-    [[nodiscard]] bool      set_window_title(HWND h_wnd, LPCSTR title, WPARAM wparam = 0) noexcept;
+    [[nodiscard]] bool      set_window_title(HWND h_wnd, LPCWSTR title, WPARAM wparam = 0) noexcept;
 
     [[nodiscard]] bool      resize_window(HWND h_wnd, int new_width, int new_height,
                                           int flags = SWP_NOMOVE | SWP_NOZORDER) noexcept;
@@ -106,9 +108,9 @@ namespace apx::sys::win32
     class WindowBuilder
     {
       public:
-        [[nodiscard]] WindowBuilder(HINSTANCE              &h_instance,
-                                    const std::wstring_view window_name) noexcept
-            : m_h_instance{ h_instance }, m_window_name{ window_name }
+        [[nodiscard]] WindowBuilder(HINSTANCE             &h_instance,
+                                    const std::string_view window_name) noexcept
+            : m_h_instance{ h_instance }, m_window_name{ to_lpcwstr(window_name) }
         {
         }
 
@@ -120,17 +122,18 @@ namespace apx::sys::win32
                 RECT border_rect = { .left = 0, .top = 0, .right = 0, .bottom = 0 };
                 AdjustWindowRectEx(std::addressof(border_rect), m_window_style, FALSE, m_ex_style);
 
-                m_at_x += border_rect.left;
-                m_at_y += border_rect.left;
-
                 m_width += border_rect.right - border_rect.left;
                 m_height += border_rect.bottom - border_rect.top;
             }
 
+            // TODO: probably a better way to guard this.
+            // The lp_param should always be set because this is how we get the display
+            // object in the
             if ( !m_lp_param )
                 {
-                    std::cout << "invalid lpparam\n";
+                    return nullptr;
                 }
+
             return CreateWindowExW(m_ex_style, m_class_name.c_str(), m_window_name.c_str(),
                                    m_window_style, m_at_x, m_at_y, m_width, m_height, m_parent,
                                    m_menu, m_h_instance, m_lp_param);

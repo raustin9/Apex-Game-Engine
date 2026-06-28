@@ -8,6 +8,12 @@ namespace apx::sys::win32
         return ShowWindow(h_wnd, flags);
     }
 
+    bool
+    update_window(const HWND h_wnd) noexcept
+    {
+        return UpdateWindow(h_wnd);
+    }
+
     RECT
     get_window_rect(const HWND h_wnd) noexcept
     {
@@ -26,19 +32,22 @@ namespace apx::sys::win32
         return window_rect;
     }
 
-    bool paint_rect(const HWND h_wnd, RECT& rect, const HBRUSH brush) noexcept
+    bool
+    paint_rect(const HWND h_wnd, RECT &rect, const HBRUSH brush) noexcept
     {
-        PAINTSTRUCT ps {};
-        const HDC hdc = BeginPaint(h_wnd, std::addressof(ps));
+        PAINTSTRUCT ps{};
+        const HDC   hdc = BeginPaint(h_wnd, std::addressof(ps));
         FillRect(hdc, std::addressof(rect), brush);
 
         return EndPaint(h_wnd, std::addressof(ps));
     }
 
     bool
-    set_window_title(const HWND h_wnd, LPCSTR const title, WPARAM wparam) noexcept
+    set_window_title(const HWND h_wnd, const LPCWSTR title, WPARAM wparam) noexcept
     {
-        return SUCCEEDED(SendMessageW(h_wnd, WM_SETTEXT, wparam, reinterpret_cast<LPARAM>(title)));
+        return SetWindowTextW(h_wnd, title);
+        // return SUCCEEDED(SendMessageW(h_wnd, WM_SETTEXT, wparam,
+        // reinterpret_cast<LPARAM>(title)));
     }
 
     bool

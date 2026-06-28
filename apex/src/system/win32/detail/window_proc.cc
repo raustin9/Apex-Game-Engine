@@ -95,6 +95,6 @@ namespace apx::sys::win32
                 break;
             }
 
-        return DefWindowProc(h_wnd, message, w_param, l_param);
+        return DefWindowProcW(h_wnd, message, w_param, l_param);
     }
 } // namespace apx::sys::win32
