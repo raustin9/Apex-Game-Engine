@@ -1,11 +1,24 @@
 cmake_minimum_required(VERSION 3.10)
 
+if (APPLE)
+    set(PLATFORM_SOURCES
+            "src/system/cocoa/apex_application.mm"
+            "src/system/cocoa/apex_window.mm"
+            "src/system/cocoa/cocoa_display_server.mm"
+            "src/system/cocoa/cocoa_display.mm"
+    )
+elseif (WIN32)
+    set(PLATFORM_SOURCES
+    )
+endif ()
+
 add_library(apex
         "src/system/system_input.cc"
-        "src/system/cocoa/apex_application.mm"
-        "src/system/cocoa/apex_window.mm"
-        "src/system/cocoa/cocoa_display_server.mm"
-        "src/system/cocoa/cocoa_display.mm"
+        ${PLATFORM_SOURCES}
+#        "src/system/cocoa/apex_application.mm"
+#        "src/system/cocoa/apex_window.mm"
+#        "src/system/cocoa/cocoa_display_server.mm"
+#        "src/system/cocoa/cocoa_display.mm"
 )
 
 # Using RTl library
@@ -33,6 +46,15 @@ if (APPLE)
             "-framework Foundation"
             "-framework AppKit"
             "-framework Quartz"
+    )
+endif ()
+
+if (WIN32)
+    message("Windows platform detected")
+    target_link_libraries(apex
+            PRIVATE
+            user32
+            gdi32
     )
 endif ()
 
