@@ -6,7 +6,8 @@ namespace apx::sys
 {
     enum class ErrorCode
     {
-        InitFailed
+        InitFailed,
+        DisplayInitFailed,
     };
 
     class SystemError : public ErrorBase<SystemError, ErrorCode>

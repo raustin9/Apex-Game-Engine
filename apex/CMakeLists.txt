@@ -9,16 +9,21 @@ if (APPLE)
     )
 elseif (WIN32)
     set(PLATFORM_SOURCES
+            "src/system/win32/win32_display_server.cc"
+            "src/system/win32/win32_display.cc"
+            "src/system/win32/detail/window_proc.cc"
+            "src/system/win32/detail/window.cc"
+            "src/system/win32/detail/util.cc"
     )
 endif ()
 
 add_library(apex
         "src/system/system_input.cc"
         ${PLATFORM_SOURCES}
-#        "src/system/cocoa/apex_application.mm"
-#        "src/system/cocoa/apex_window.mm"
-#        "src/system/cocoa/cocoa_display_server.mm"
-#        "src/system/cocoa/cocoa_display.mm"
+        #        "src/system/cocoa/apex_application.mm"
+        #        "src/system/cocoa/apex_window.mm"
+        #        "src/system/cocoa/cocoa_display_server.mm"
+        #        "src/system/cocoa/cocoa_display.mm"
 )
 
 # Using RTl library

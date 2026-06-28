@@ -6,5 +6,6 @@ namespace apx::sys
     enum class SystemType
     {
         MAC_OS,
+        WIN32,
     };
 } // namespace apx::sys

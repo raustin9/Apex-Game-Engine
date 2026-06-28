@@ -66,9 +66,9 @@ namespace apx::containers
         {
             if ( auto free_index = get_next_free_index(); free_index.has_value() )
                 {
-                    m_elements[*free_index] = { .element = std::move(value),
-                                                m_elements[*free_index].generation,
-                                                .occupied = true };
+                    m_elements[*free_index] = { .element    = std::move(value),
+                                                .generation = m_elements[*free_index].generation,
+                                                .occupied   = true };
 
                     return Handle{ .index      = *free_index,
                                    .generation = m_elements[*free_index].generation };

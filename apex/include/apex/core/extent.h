@@ -2,6 +2,8 @@
 #include "dimension.h"
 #include "traits.h"
 
+#include <cstdint>
+
 namespace apx
 {
     template <traits::Numeric N>

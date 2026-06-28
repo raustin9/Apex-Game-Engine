@@ -1,0 +1,45 @@
+#include "detail.h"
+
+namespace apx::sys::win32
+{
+    bool
+    show_window(const HWND h_wnd, const int flags) noexcept
+    {
+        return ShowWindow(h_wnd, flags);
+    }
+
+    RECT
+    get_window_rect(const HWND h_wnd) noexcept
+    {
+        RECT window_rect;
+        GetWindowRect(h_wnd, std::addressof(window_rect));
+
+        return window_rect;
+    }
+
+    bool
+    set_window_title(const HWND h_wnd, LPCSTR const title, WPARAM wparam) noexcept
+    {
+        return SUCCEEDED(SendMessageW(h_wnd, WM_SETTEXT, wparam, reinterpret_cast<LPARAM>(title)));
+    }
+
+    bool
+    resize_window(const HWND h_wnd, const int new_width, const int new_height,
+                  const int flags) noexcept
+    {
+        constexpr int x = 0;
+        constexpr int y = 0;
+
+        return SetWindowPos(h_wnd, HWND_TOP, x, y, new_width, new_height, flags);
+    }
+
+    bool
+    reposition_window(const HWND h_wnd, const int new_x, const int new_y, const int flags) noexcept
+    {
+        constexpr HWND insert_after = nullptr;
+        constexpr int  width        = 0;
+        constexpr int  height       = 0;
+
+        return SetWindowPos(h_wnd, insert_after, new_x, new_y, width, height, flags);
+    }
+} // namespace apx::sys::win32
