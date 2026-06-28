@@ -21,7 +21,7 @@ namespace apx::sys
     Display::~Display() noexcept {}
 
     expected<std::shared_ptr<Display>, SystemError>
-    Display::create(const Display::CreateOptions &options, DisplayServer *server) noexcept
+    Display::create(const CreateOptions &options, DisplayServer *server) noexcept
     {
         std::shared_ptr<Display> display{
             new Display{ options, server }
@@ -34,13 +34,14 @@ namespace apx::sys
                     SystemError(ErrorCode::DisplayInitFailed, "Failed to register window class"));
             }
 
-        display->m_native_data->h_wnd
-            = win32::WindowBuilder(display->m_native_data->h_instance, display->title().data())
-                  .class_name(wc.class_name)
-                  .width(options.extent.width)
-                  .height(options.extent.height)
-                  .lp_param(display.get())
-                  .build();
+        display->m_native_data->h_wnd =
+            win32::WindowBuilder(display->m_native_data->h_instance,
+                                                             win32::to_lpcwstr(display->title()))
+                                            .class_name(wc.class_name)
+                                            .width(options.extent.width)
+                                            .height(options.extent.height)
+                                            .lp_param(display.get())
+                                            .build();
 
         if ( display->m_native_data->h_wnd == nullptr )
             {

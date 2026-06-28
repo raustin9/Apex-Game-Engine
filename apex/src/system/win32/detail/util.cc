@@ -19,7 +19,7 @@ namespace apx::sys::win32
         std::wstring w_str(size_needed, 0);
 
         (void)MultiByteToWideChar(CP_UTF8, flags, str.data(), static_cast<int>(str.size()),
-                                  &w_str[0], size_needed);
+                                  w_str.data(), size_needed);
 
         return w_str;
     }

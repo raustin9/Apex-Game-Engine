@@ -17,6 +17,24 @@ namespace apx::sys::win32
         return window_rect;
     }
 
+    RECT
+    get_client_rect(const HWND h_wnd) noexcept
+    {
+        RECT window_rect;
+        GetClientRect(h_wnd, std::addressof(window_rect));
+
+        return window_rect;
+    }
+
+    bool paint_rect(const HWND h_wnd, RECT& rect, const HBRUSH brush) noexcept
+    {
+        PAINTSTRUCT ps {};
+        const HDC hdc = BeginPaint(h_wnd, std::addressof(ps));
+        FillRect(hdc, std::addressof(rect), brush);
+
+        return EndPaint(h_wnd, std::addressof(ps));
+    }
+
     bool
     set_window_title(const HWND h_wnd, LPCSTR const title, WPARAM wparam) noexcept
     {

@@ -13,6 +13,7 @@ elseif (WIN32)
             "src/system/win32/win32_display.cc"
             "src/system/win32/detail/window_proc.cc"
             "src/system/win32/detail/window.cc"
+            "src/system/win32/detail/key.cc"
             "src/system/win32/detail/util.cc"
     )
 endif ()

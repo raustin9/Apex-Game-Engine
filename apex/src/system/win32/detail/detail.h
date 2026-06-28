@@ -4,24 +4,28 @@
 namespace apx::sys::win32
 {
     /// @brief The callback function that handles events sent by the window
-    LRESULT CALLBACK window_procedure(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPram);
+    LRESULT CALLBACK window_procedure(HWND h_wnd, UINT message, WPARAM w_param, LPARAM l_param);
 
     /// @brief The window class name used for Win32 window creation
     constexpr inline std::string_view APEX_WINDOW_CLASS_NAME = "APEX_WINDOW_CLASS";
 
+    /// @brief The default window class styling
     constexpr UINT                    DEFAULT_WINDOW_CLASS_STYLE = CS_DBLCLKS;
 
+    /// @brief The default window styling
     constexpr DWORD                   DEFAULT_WINDOW_STYLE
         = WS_OVERLAPPED | WS_SYSMENU | WS_CAPTION | WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
 
+    /// @brief The default EX styling for windows
     constexpr DWORD            DEFAULT_WINDOW_EX_STYLE = WS_EX_APPWINDOW;
 
     /// @brief Get a std::wstring from a std::string_view
-    [[nodiscard]] std::wstring to_lpcwstr(std::string_view str, const int flags = 0) noexcept;
+    [[nodiscard]] std::wstring to_lpcwstr(std::string_view str, int flags = 0) noexcept;
 
     /// @brief Utility to analog to WNDCLASSEX
     struct WindowClass
     {
+        /// @note This must always be set to sizeof(WNDCLASSEXW)
         static constexpr UINT CB_SIZE = sizeof(WNDCLASSEXW);
 
         [[nodiscard]] explicit WindowClass(const HINSTANCE h_instance) noexcept
@@ -29,15 +33,13 @@ namespace apx::sys::win32
         {
         }
 
-        HINSTANCE    h_instance;
-        UINT         style      = DEFAULT_WINDOW_CLASS_STYLE;
-        HICON        icon       = LoadIcon(nullptr, IDI_APPLICATION);
-        HCURSOR      cursor     = LoadCursor(nullptr, IDC_ARROW);
-        HBRUSH       background = nullptr;
-        LPCWSTR      menu_name  = nullptr;
-        std::wstring class_name = to_lpcwstr(APEX_WINDOW_CLASS_NAME);
-        // WNDPROC   window_procedure = window_procedure;
-
+        HINSTANCE    h_instance   = nullptr;
+        UINT         style        = DEFAULT_WINDOW_CLASS_STYLE;
+        HICON        icon         = LoadIcon(nullptr, IDI_APPLICATION);
+        HCURSOR      cursor       = LoadCursor(nullptr, IDC_ARROW);
+        HBRUSH       background   = nullptr;
+        LPCWSTR      menu_name    = nullptr;
+        std::wstring class_name   = to_lpcwstr(APEX_WINDOW_CLASS_NAME);
         int          cb_cls_extra = 0;
         int          cb_wnd_extra = 0;
 
@@ -48,7 +50,7 @@ namespace apx::sys::win32
             return WNDCLASSEXW{
                 .cbSize        = CB_SIZE,
                 .style         = style,
-                .lpfnWndProc   = ::apx::sys::win32::window_procedure,
+                .lpfnWndProc   = window_procedure,
                 .cbClsExtra    = cb_cls_extra,
                 .cbWndExtra    = cb_wnd_extra,
                 .hInstance     = h_instance,
@@ -68,40 +70,44 @@ namespace apx::sys::win32
             std::cout << "here\n";
             WNDCLASSEXW wc{ make() };
 
-            if ( !RegisterClassExW(std::addressof(wc)) )
-                {
-                    return false;
-                }
-            return true;
+            return RegisterClassExW(std::addressof(wc));
         }
     };
+
+    [[nodiscard]] Key::Code translate_key(WPARAM w_param, LPARAM l_param) noexcept;
 
     /// @brief Attempt to show the window
     /// @param h_wnd The HWND window to show
     /// @param flags The flags used to open with. Defaults to SW_SHOW
     /// @return true on success false otherwise
-    [[nodiscard]] bool show_window(const HWND h_wnd, const int flags = SW_SHOW) noexcept;
+    [[nodiscard]] bool      show_window(HWND h_wnd, int flags = SW_SHOW) noexcept;
 
     /// @brief Wrapper for GetWindowRect
-    [[nodiscard]] RECT get_window_rect(const HWND h_wnd) noexcept;
+    [[nodiscard]] RECT      get_window_rect(HWND h_wnd) noexcept;
+
+    /// @brief Wrapper for GetClientRect
+    [[nodiscard]] RECT      get_client_rect(HWND h_wnd) noexcept;
 
     /// @brief Set the title of a window
-    [[nodiscard]] bool set_window_title(const HWND h_wnd, LPCSTR const title,
-                                        WPARAM wparam = 0) noexcept;
+    [[nodiscard]] bool      set_window_title(HWND h_wnd, LPCSTR title, WPARAM wparam = 0) noexcept;
 
-    [[nodiscard]] bool resize_window(const HWND h_wnd, const int new_width, const int new_height,
-                                     const int flags = SWP_NOMOVE | SWP_NOZORDER) noexcept;
+    [[nodiscard]] bool      resize_window(HWND h_wnd, int new_width, int new_height,
+                                          int flags = SWP_NOMOVE | SWP_NOZORDER) noexcept;
 
     /// @brief Attempt to reposition the window to new x and y position
-    [[nodiscard]] bool reposition_window(const HWND h_wnd, const int new_x, const int new_y,
-                                         const int flags
-                                         = SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE) noexcept;
+    [[nodiscard]] bool      reposition_window(HWND h_wnd, int new_x, int new_y,
+                                              int flags
+                                              = SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE) noexcept;
+
+    /// @brief Paint a rect with a specified brush
+    [[nodiscard]] bool      paint_rect(HWND h_wnd, RECT &rect, HBRUSH brush) noexcept;
 
     /// @brief Utility for building Win32 windows
     class WindowBuilder
     {
       public:
-        [[nodiscard]] WindowBuilder(HINSTANCE &h_instance, const LPCSTR window_name) noexcept
+        [[nodiscard]] WindowBuilder(HINSTANCE              &h_instance,
+                                    const std::wstring_view window_name) noexcept
             : m_h_instance{ h_instance }, m_window_name{ window_name }
         {
         }
@@ -121,9 +127,13 @@ namespace apx::sys::win32
                 m_height += border_rect.bottom - border_rect.top;
             }
 
-            return CreateWindowExW(
-                m_ex_style, m_class_name.c_str(), to_lpcwstr(m_window_name).c_str(), m_window_style,
-                m_at_x, m_at_y, m_width, m_height, m_parent, m_menu, m_h_instance, m_lp_param);
+            if ( !m_lp_param )
+                {
+                    std::cout << "invalid lpparam\n";
+                }
+            return CreateWindowExW(m_ex_style, m_class_name.c_str(), m_window_name.c_str(),
+                                   m_window_style, m_at_x, m_at_y, m_width, m_height, m_parent,
+                                   m_menu, m_h_instance, m_lp_param);
         }
 
         [[nodiscard]] WindowBuilder &
@@ -191,8 +201,7 @@ namespace apx::sys::win32
 
       private:
         HINSTANCE   &m_h_instance;
-        LPCSTR       m_window_name;
-
+        std::wstring m_window_name;
         std::wstring m_class_name   = to_lpcwstr(APEX_WINDOW_CLASS_NAME);
         DWORD        m_ex_style     = DEFAULT_WINDOW_EX_STYLE;
         DWORD        m_window_style = DEFAULT_WINDOW_STYLE;
