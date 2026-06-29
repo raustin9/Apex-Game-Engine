@@ -3,9 +3,6 @@
 
 namespace apx::sys::win32
 {
-    /// @brief The callback function that handles events sent by the window
-    LRESULT CALLBACK window_procedure(HWND h_wnd, UINT message, WPARAM w_param, LPARAM l_param);
-
     /// @brief The window class name used for Win32 window creation
     constexpr inline std::string_view APEX_WINDOW_CLASS_NAME = "APEX_WINDOW_CLASS";
 
@@ -28,20 +25,22 @@ namespace apx::sys::win32
         /// @note This must always be set to sizeof(WNDCLASSEXW)
         static constexpr UINT CB_SIZE = sizeof(WNDCLASSEXW);
 
-        [[nodiscard]] explicit WindowClass(const HINSTANCE h_instance) noexcept
-            : h_instance{ h_instance }
+        [[nodiscard]] explicit WindowClass(const HINSTANCE h_instance,
+                                           const WNDPROC   window_procedure) noexcept
+            : h_instance{ h_instance }, window_procedure{ window_procedure }
         {
         }
 
-        HINSTANCE    h_instance   = nullptr;
-        UINT         style        = DEFAULT_WINDOW_CLASS_STYLE;
-        HICON        icon         = LoadIcon(nullptr, IDI_APPLICATION);
-        HCURSOR      cursor       = LoadCursor(nullptr, IDC_ARROW);
-        HBRUSH       background   = nullptr;
-        LPCWSTR      menu_name    = nullptr;
-        std::wstring class_name   = to_lpcwstr(APEX_WINDOW_CLASS_NAME);
-        int          cb_cls_extra = 0;
-        int          cb_wnd_extra = 0;
+        HINSTANCE    h_instance       = nullptr;
+        WNDPROC      window_procedure = nullptr;
+        UINT         style            = DEFAULT_WINDOW_CLASS_STYLE;
+        HICON        icon             = LoadIcon(nullptr, IDI_APPLICATION);
+        HCURSOR      cursor           = LoadCursor(nullptr, IDC_ARROW);
+        HBRUSH       background       = nullptr;
+        LPCWSTR      menu_name        = nullptr;
+        std::wstring class_name       = to_lpcwstr(APEX_WINDOW_CLASS_NAME);
+        int          cb_cls_extra     = 0;
+        int          cb_wnd_extra     = 0;
 
         /// @brief Get the WNDCLASSEX analog of this struct
         [[nodiscard]] WNDCLASSEXW
@@ -101,8 +100,11 @@ namespace apx::sys::win32
                                               int flags
                                               = SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE) noexcept;
 
+    /// @brief Get the position from an LPARAM
+    [[nodiscard]] Point2D_u32 get_position_from_lparam(LPARAM l_param) noexcept;
+
     /// @brief Paint a rect with a specified brush
-    [[nodiscard]] bool      paint_rect(HWND h_wnd, RECT &rect, HBRUSH brush) noexcept;
+    [[nodiscard]] bool        paint_rect(HWND h_wnd, RECT &rect, HBRUSH brush) noexcept;
 
     /// @brief Utility for building Win32 windows
     class WindowBuilder

@@ -11,7 +11,7 @@ namespace apx::sys
     struct SystemTraits
     {
         constexpr static std::string_view system_name        = "Win32";
-        constexpr static SystemType       system_type        = SystemType::WIN32;
+        constexpr static SystemType       system_type        = SystemType::WINDOWS;
         constexpr static bool             mouse_available    = true;
         constexpr static bool             keyboard_available = true;
     };

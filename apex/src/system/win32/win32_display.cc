@@ -27,7 +27,7 @@ namespace apx::sys
             new Display{ options, server }
         };
 
-        win32::WindowClass wc(display->m_native_data->h_instance);
+        const win32::WindowClass wc(display->m_native_data->h_instance, Display::window_procedure);
         if ( !wc.try_register() )
             {
                 return unexpected(
@@ -69,6 +69,17 @@ namespace apx::sys
             }
 
         return result;
+    }
+
+    bool
+    Display::request_close() noexcept
+    {
+        if ( m_native_data->is_open )
+            {
+                return SUCCEEDED(SendMessageW(m_native_data->h_wnd, WM_CLOSE, 0, 0));
+            }
+
+        return false;
     }
 
     bool
@@ -114,5 +125,107 @@ namespace apx::sys
 
         return Point2D_u32{ static_cast<std::uint32_t>(window_rect.left),
                             static_cast<std::uint32_t>(window_rect.top) };
+    }
+
+    template <typename T>
+    T *
+    get_userdata(const HWND h_wnd, const UINT message, const LPARAM l_param) noexcept
+    {
+        T *userdata = nullptr;
+
+        if ( message == WM_NCCREATE )
+            {
+                const CREATESTRUCT *create = reinterpret_cast<CREATESTRUCT *>(l_param);
+                userdata                   = reinterpret_cast<T *>(create->lpCreateParams);
+                SetWindowLongPtr(h_wnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(userdata));
+            }
+        else
+            {
+                userdata = reinterpret_cast<T *>(GetWindowLongPtr(h_wnd, GWLP_USERDATA));
+            }
+
+        return userdata;
+    }
+
+    LRESULT CALLBACK
+    Display::window_procedure(HWND h_wnd, const UINT message, const WPARAM w_param,
+                              const LPARAM l_param)
+    {
+        Display *display = get_userdata<Display>(h_wnd, message, l_param);
+
+        switch ( message )
+            {
+            case WM_NCCREATE:
+                // no-op: this should be handled by get_userdata(...)
+                break;
+
+            // This notifies the OS that erasing the screen is handled by our application
+            case WM_ERASEBKGND:
+                return TRUE;
+
+            case WM_CLOSE:
+                std::cout << "CLOSING WINDOW\n";
+                display->m_native_data->is_open = false;
+                display->__dispatch_event<DisplayClose>({});
+                return TRUE;
+
+            // TODO: ensure correct behavior for this
+            case WM_DESTROY:
+                {
+                    constexpr int exit_code = 0;
+                    PostQuitMessage(exit_code);
+                    return FALSE;
+                }
+
+            case WM_SIZE:
+                {
+                    const RECT client_bounds = win32::get_client_rect(h_wnd);
+                    display->__handle_resize(Width_u32(client_bounds.right - client_bounds.left),
+                                             Height_u32(client_bounds.bottom - client_bounds.top));
+                }
+                break;
+
+            case WM_PAINT:
+                {
+                    RECT client_rect = win32::get_client_rect(h_wnd);
+                    (void)win32::paint_rect(h_wnd, client_rect,
+                                            reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1));
+                }
+                break;
+
+            case WM_MOVE:
+                {
+                    display->__dispatch_event<DisplayMoved>(
+                        { .new_origin = win32::get_position_from_lparam(l_param) });
+                }
+                break;
+
+            case WM_MOUSEMOVE:
+                {
+                    Point2D_u32 position = win32::get_position_from_lparam(l_param);
+                    display->__dispatch_event<MouseMoved>(
+                        { .position = Vec2u(position.x, position.y) });
+                }
+                break;
+
+            case WM_KEYDOWN:
+            case WM_KEYUP:
+            case WM_SYSKEYDOWN:
+            case WM_SYSKEYUP:
+                {
+                    const bool pressed = WM_KEYDOWN == message || WM_SYSKEYDOWN == message;
+                    display->__handle_key(win32::translate_key(w_param, l_param),
+                                          pressed ? KeyState::DOWN : KeyState::UP);
+                }
+                break;
+
+                // TODO: mouse move
+                // TODO: mouse buttons
+
+            default:
+                break;
+            }
+
+        return DefWindowProcW(h_wnd, message, w_param, l_param);
     }
 } // namespace apx::sys

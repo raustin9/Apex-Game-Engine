@@ -5,7 +5,7 @@ namespace apx::sys::win32
     bool
     show_window(const HWND h_wnd, const int flags) noexcept
     {
-        return ShowWindow(h_wnd, flags);
+        return SUCCEEDED(ShowWindow(h_wnd, flags));
     }
 
     bool
@@ -46,8 +46,13 @@ namespace apx::sys::win32
     set_window_title(const HWND h_wnd, const LPCWSTR title, WPARAM wparam) noexcept
     {
         return SetWindowTextW(h_wnd, title);
-        // return SUCCEEDED(SendMessageW(h_wnd, WM_SETTEXT, wparam,
-        // reinterpret_cast<LPARAM>(title)));
+    }
+
+    Point2D_u32
+    get_position_from_lparam(LPARAM l_param) noexcept
+    {
+        return Point2D(static_cast<std::uint32_t>(static_cast<int>(LOWORD(l_param))),
+                       static_cast<std::uint32_t>(static_cast<int>(HIWORD(l_param))));
     }
 
     bool
