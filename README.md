@@ -1,5 +1,8 @@
 # Apex Game Engine
 
+## NOTE
+The gfx library for this game engine is [xgpu](https://github.com/CurseSoftware/xgpu) and is currently being developed.
+
 ## Display
 
 `apx::sys::Display` is the tool for windowing on desktop and the interactive display on a console (or other
