@@ -7,5 +7,5 @@
 #include "system_input.h"
 #include "system_key.h"
 #include "system_traits.h"
-#include "system_traits_macos.h"
 #include "system_type.h"
+#include "native/native_types.h"

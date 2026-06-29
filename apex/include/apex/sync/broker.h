@@ -2,6 +2,7 @@
 #include "apex/containers/slot_map.h"
 #include "apex/core/core.h"
 
+#include <functional>
 #include <iostream>
 #include <memory>
 
@@ -25,8 +26,8 @@ namespace apx::sync
             void
             notify(Data data) noexcept
             {
-                subscriptions.for_each_valid(
-                    [data = std::move(data)](Subscription callback) { callback(data); });
+                subscriptions.for_each_valid([data = std::move(data)](Subscription callback)
+                                                 { callback(data); });
             }
         };
 

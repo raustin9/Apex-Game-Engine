@@ -1,5 +1,6 @@
 #pragma once
 #include "system_traits_macos.h"
+#include "system_traits_win32.h"
 #include "system_type.h"
 
 #include <concepts>

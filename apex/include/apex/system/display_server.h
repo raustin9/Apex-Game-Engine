@@ -1,6 +1,8 @@
 #pragma once
 #include "apex/core/core.h"
 #include "apex/event/event.h"
+#include "native/native_types.h"
+#include "system_detection.h"
 #include "system_error.h"
 #include "system_event.h"
 #include "system_event_handler.h"
@@ -238,6 +240,11 @@ namespace apx::sys
         InputHandler                m_input_handler;
 
         std::unique_ptr<NativeData> m_native_data{ nullptr };
+
+#ifdef APEX_PLATFORM_WIN32
+        static LRESULT CALLBACK window_procedure(HWND h_wnd, UINT message, WPARAM w_param,
+                                                 LPARAM l_param);
+#endif // APEX_PLATFORM_WIN32
     };
 
     /// @brief  Handle for retrieving Display

@@ -1,4 +1,5 @@
 #include "apex_application.h"
+#ifdef APEX_PLATFORM_APPLE
 
 @implementation ApexApplicationData
 
@@ -26,3 +27,4 @@
     [super sendEvent:event];
 }
 @end
+#endif // APEX_PLATFORM_APPLE

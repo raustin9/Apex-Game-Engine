@@ -7,6 +7,9 @@
 #define APEX_PLATFORM_APPLE
 #endif // TARGET_OS_X
 
-#else // TODO: more systems
+#elif defined(WIN32) || defined(_WIN32) || defined(__WIN32__)
+#define APEX_PLATFORM_WIN32
+
+#else // TODO: put more platforms here
 
 #endif // __APPLE__

@@ -1,6 +1,8 @@
 #pragma once
 #include "traits.h"
 
+#include <cstdint>
+
 namespace apx
 {
     // NOLINTBEGIN(google-explicit-constructor)
